@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Netflix-Like Infinite Carousel</title>
+  <style>
+    body {
+      background-color: #141414;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    h2 {
+      margin: 25px 20px 10px;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .carousel {
+      position: relative;
+      overflow: hidden;
+      padding: 10px 20px 40px;
+    }
+
+    .slider {
+      display: flex;
+      overflow: hidden;
+      gap: 20px;
+      scroll-behavior: smooth;
+    }
+
+    .card {
+      position: relative;
+      flex: 0 0 auto;
+      width: 200px;
+      height: 300px;
+      border-radius: 10px;
+      background-size: cover;
+      background-position: center;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+
+    .card:hover {
+      transform: scale(1.08);
+      z-index: 5;
+    }
+
+    .overlay {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 40%;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+      color: #fff;
+      opacity: 0;
+      transition: opacity 0.3s;
+      display: flex;
+      align-items: flex-end;
+      padding: 10px;
+      border-radius: 0 0 10px 10px;
+    }
+
+    .card:hover .overlay {
+      opacity: 1;
+    }
+
+    .arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background-color: rgba(0, 0, 0, 0.6);
+      border: none;
+      color: white;
+      font-size: 30px;
+      cursor: pointer;
+      z-index: 10;
+      padding: 5px 10px;
+      border-radius: 5px;
+    }
+
+    .arrow.left {
+      left: 10px;
+    }
+
+    .arrow.right {
+      right: 10px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .card {
+        width: 140px;
+        height: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h2>Trending Now</h2>
+  <div class="carousel">
+    <button class="arrow left" onclick="scrollSlider('slider1', -1)">&#10094;</button>
+    <div class="slider" id="slider1">
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/71niXI3lxlL._AC_SY679_.jpg');"><div class="overlay">Inception</div></div>
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/81p+xe8cbnL._AC_SY679_.jpg');"><div class="overlay">Joker</div></div>
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/91bYsX41DVL._AC_SY679_.jpg');"><div class="overlay">Avengers</div></div>
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/61iP1fQETtL._AC_SY679_.jpg');"><div class="overlay">Interstellar</div></div>
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/71yDBTgF2vL._AC_SY679_.jpg');"><div class="overlay">Black Panther</div></div>
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/81k8A9xZ+RL._AC_SY679_.jpg');"><div class="overlay">Batman</div></div>
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/81v6lVZzGoL._AC_SY679_.jpg');"><div class="overlay">Oppenheimer</div></div>
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/71EGI5POhDL._AC_SY679_.jpg');"><div class="overlay">Barbie</div></div>
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/71P2uG+xM2L._AC_SY679_.jpg');"><div class="overlay">Captain Marvel</div></div>
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/81t2CVWEsUL._AC_SY679_.jpg');"><div class="overlay">Black Widow</div></div>
+    </div>
+    <button class="arrow right" onclick="scrollSlider('slider1', 1)">&#10095;</button>
+  </div>
+
+  <h2>Top Picks for You</h2>
+  <div class="carousel">
+    <button class="arrow left" onclick="scrollSlider('slider2', -1)">&#10094;</button>
+    <div class="slider" id="slider2">
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/71rNJQ2g-EL._AC_SY679_.jpg');"><div class="overlay">Iron Man</div></div>
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/71c05lTE03L._AC_SY679_.jpg');"><div class="overlay">Doctor Strange</div></div>
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/71D3uL4E+lL._AC_SY679_.jpg');"><div class="overlay">Thor: Ragnarok</div></div>
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/81t2CVWEsUL._AC_SY679_.jpg');"><div class="overlay">Black Widow</div></div>
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/71P2uG+xM2L._AC_SY679_.jpg');"><div class="overlay">Captain Marvel</div></div>
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/81Ez5QW4K-L._AC_SY679_.jpg');"><div class="overlay">Dune</div></div>
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/91p5kNdsNCL._AC_SY679_.jpg');"><div class="overlay">The Flash</div></div>
+      <div class="card" style="background-image: url('https://m.media-amazon.com/images/I/71N2X7R1uRL._AC_SY679_.jpg');"><div class="overlay">Aquaman 2</div></div>
+    </div>
+    <button class="arrow right" onclick="scrollSlider('slider2', 1)">&#10095;</button>
+  </div>
+
+  <script>
+    // Manual Scroll
+    function scrollSlider(id, direction) {
+      const slider = document.getElementById(id);
+      const scrollAmount = 300;
+      slider.scrollBy({
+        left: direction * scrollAmount,
+        behavior: "smooth"
+      });
+    }
+
+    // Continuous Auto Scroll (Circular Loop)
+    function startInfiniteScroll(id) {
+      const slider = document.getElementById(id);
+      let scrollSpeed = 1; // px per frame
+      let isPaused = false;
+
+      // Clone cards for seamless loop
+      slider.innerHTML += slider.innerHTML;
+
+      function animate() {
+        if (!isPaused) {
+          slider.scrollLeft += scrollSpeed;
+          if (slider.scrollLeft >= slider.scrollWidth / 2) {
+            slider.scrollLeft = 0;
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+
+      slider.addEventListener('mouseenter', () => isPaused = true);
+      slider.addEventListener('mouseleave', () => isPaused = false);
+
+      animate();
+    }
+
+    // Initialize both sliders
+    startInfiniteScroll('slider1');
+    startInfiniteScroll('slider2');
+  </script>
+</body>
+</html>

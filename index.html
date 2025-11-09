@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --button-bg: linear-gradient(320deg, #f27121, #e94057, #8a2387);
+            --button-text: #ffffff;
+            --bg-border: #000000;
+        }
+
+        /* Dark theme variables */
+        .dark-theme {
+            --bg-color: #1e1e1e;
+            --text-color: #ffffff;
+            --button-bg: linear-gradient(320deg, #ddf221, #87e940, #23888a);
+            --button-text: #000000;
+            --bg-border: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: Arial, sans-serif;
+            height: 100vh;
+
+            flex-wrap: wrap;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .cards {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            /* margin-top: 50px; */
+        }
+
+        .container {
+            height: 25vh;
+            width: 25vh;
+            border: 2px solid var(--bg-border);
+            border-radius: 15px;
+            margin: 32px;
+            transform: scale(1);
+        }
+
+        .container:hover:nth-of-type(1) {
+            background-image: url("https://www.shutterstock.com/image-vector/hacker-laptop-hacking-internet-concept-260nw-554317813.jpg");
+            background-size: cover;
+            transition: background-image 0.3s ease-in-out;
+            box-shadow: 0.4s ease;
+            transform: scale(1.3);
+        }
+
+        .container:hover:nth-of-type(1) {
+            background-image: url("https://www.shutterstock.com/image-vector/hacker-laptop-hacking-internet-concept-260nw-554317813.jpg");
+            background-size: cover;
+            transition: background-image 0.3s ease-in-out;
+            box-shadow: 0.4s ease;
+            transform: scale(1.3);
+        }
+
+        .container:hover:nth-of-type(2) {
+            background-image: url("https://img.freepik.com/premium-vector/chess-knight-logo-icon-emblem-with-wheat-badge-chess-club-vintage-vector-illustration_527344-832.jpg");
+            background-size: cover;
+            transition: background-image 0.3s ease-in-out;
+            box-shadow: 0.4s ease;
+            transform: scale(1.3);
+        }
+
+        .container:hover:nth-of-type(3) {
+            background-image: url("https://img.freepik.com/free-vector/creative-hacker-logo-template_23-2149204331.jpg?semt=ais_hybrid&w=740&q=80");
+            background-size: cover;
+            transition: background-image 0.3s ease-in-out;
+            box-shadow: 0.4s ease;
+            transform: scale(1.3);
+        }
+
+        .container:hover:nth-of-type(4) {
+            background-image: url("https://img.freepik.com/free-vector/culture-logo-design-template_23-2149813690.jpg?semt=ais_hybrid&w=740&q=80");
+            background-size: cover;
+            transition: background-image 0.3s ease-in-out;
+            box-shadow: 0.4s ease;
+            transform: scale(1.3);
+        }
+
+        .container:hover:nth-of-type(5) {
+            background-image: url("https://cspit.charusat.ac.in/images/Student%20Club/Robotics.webp");
+            background-size: cover;
+            transition: background-image 0.3s ease-in-out;
+            box-shadow: 0.4s ease;
+            transform: scale(1.3);
+        }
+
+        .submit-button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 20vh;
+        }
+
+        .submit-btn {
+            padding: 7px 15px;
+            font-size: 18px;
+            color: var(--button-text);
+            background: var(--button-bg);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+    /* ---------- LOGIN / REGISTER MODAL ---------- */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .modal-content {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      padding: 25px 30px;
+      border-radius: 15px;
+      box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.3);
+      width: 60vw;
+      max-height: 80vh; /* allow modal content to scroll if it overflows */
+      overflow-y: auto;
+      transition: 0.3s;
+    }
+
+    .modal-content h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .modal-content input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid var(--bg-border);
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-color);
+    }
+
+    .modal-content button {
+      width: 100%;
+      padding: 10px;
+      background: var(--button-bg);
+      color: var(--button-text);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .close-btn {
+      float: right;
+      cursor: pointer;
+      font-size: 20px;
+    }
+    </style>
+</head>
+
+<body>
+    <div class="cards">
+        <div class="container" id="hacker"></div>
+        <div class="container" id="chess"></div>
+        <div class="container" id="creative"></div>
+        <div class="container" id="culture"></div>
+        <div class="container" id="robotics"></div>
+    </div>
+    <div class="submit-button">
+        <button class="submit-btn">Submit</button>
+    </div>
+    <div class="submit-button">
+        <button class="submit-btn" id="theme-toggle">Switch to Dark Mode</button>
+    </div>
+
+    <!-- LOGIN / REGISTER MODAL (copied from testing.html so index page also supports modal) -->
+    <div class="modal" id="loginModal">
+      <div class="modal-content">
+        <span class="close-btn" id="closeModal">&times;</span>
+        <h2>Student Account</h2>
+
+        <div id="forms">
+          <!-- Register form -->
+          <div id="registerForm">
+            <input type="text" id="regEnrollment" placeholder="Enrollment No">
+            <input type="text" id="regName" placeholder="Full Name">
+            <input type="text" id="regBranch" placeholder="Branch">
+            <input type="email" id="regEmail" placeholder="Email">
+            <input type="text" id="regMobile" placeholder="Mobile No">
+            <input type="password" id="regPassword" placeholder="Password">
+            <button id="doRegister">Register & Send OTP</button>
+          </div>
+
+          <!-- OTP verify form -->
+          <div id="otpForm" style="display:none; margin-top:10px;">
+            <input type="text" id="otpEnrollment" placeholder="Enrollment No">
+            <input type="text" id="otpCode" placeholder="Enter OTP">
+            <button id="verifyOtpBtn">Verify OTP</button>
+          </div>
+
+          <!-- Login form -->
+          <div id="loginForm" style="margin-top:20px;">
+            <input type="text" id="loginEnrollment" placeholder="Enrollment No">
+            <input type="password" id="loginPassword" placeholder="Password">
+            <button id="doLogin">Login</button>
+          </div>
+        </div>
+
+        <p id="msg" style="text-align:center; margin-top:8px;"></p>
+      </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Theme toggle
+      const toggleButton = document.getElementById('theme-toggle');
+      const body = document.body;
+
+      if (toggleButton) {
+        toggleButton.addEventListener('click', () => {
+          body.classList.toggle('dark-theme');
+          toggleButton.textContent = body.classList.contains('dark-theme')
+            ? 'Switch to Light Mode'
+            : 'Switch to Dark Mode';
+        });
+      }
+
+      // Modal logic
+      const modal = document.getElementById('loginModal');
+      const modalContent = modal ? modal.querySelector('.modal-content') : null;
+      const closeModal = document.getElementById('closeModal');
+      const msg = document.getElementById('msg');
+
+      // Use event delegation so clicks on containers open modal
+      document.addEventListener('click', (e) => {
+        const container = e.target.closest && e.target.closest('.container');
+        if (container) {
+          if (modal) modal.style.display = 'flex';
+          if (msg) msg.textContent = '';
+          return;
+        }
+        if (modal && e.target === modal) {
+          modal.style.display = 'none';
+          return;
+        }
+      });
+
+      if (closeModal) {
+        closeModal.addEventListener('click', () => {
+          if (modal) modal.style.display = 'none';
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal && modal.style.display === 'flex') {
+          modal.style.display = 'none';
+        }
+      });
+
+      const API_BASE = '';// same origin
+
+      // Register
+      const doRegisterBtn = document.getElementById('doRegister');
+      if (doRegisterBtn) {
+        doRegisterBtn.addEventListener('click', async () => {
+          const enrollment = document.getElementById('regEnrollment').value.trim();
+          const name = document.getElementById('regName').value.trim();
+          const branch = document.getElementById('regBranch').value.trim();
+          const email = document.getElementById('regEmail').value.trim();
+          const mobile = document.getElementById('regMobile').value.trim();
+          const password = document.getElementById('regPassword').value;
+
+          if (!enrollment || !name || !email || !mobile || !password) {
+            showMsg('Please fill all required registration fields', 'orange');
+            return;
+          }
+
+          try {
+            const res = await fetch(API_BASE + '/api/register', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ enrollment, name, branch, email, mobile, password })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Registration failed');
+            showMsg(data.message || 'Registered. Enter OTP sent to mobile (server console).', 'green');
+            const otpForm = document.getElementById('otpForm');
+            if (otpForm) otpForm.style.display = 'block';
+            const otpEnrollment = document.getElementById('otpEnrollment');
+            if (otpEnrollment) otpEnrollment.value = enrollment;
+          } catch (err) {
+            showMsg(err.message || 'Error registering', 'red');
+          }
+        });
+      }
+
+      // Verify OTP
+      const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+      if (verifyOtpBtn) {
+        verifyOtpBtn.addEventListener('click', async () => {
+          const enrollmentEl = document.getElementById('otpEnrollment');
+          const otpEl = document.getElementById('otpCode');
+          const enrollment = enrollmentEl ? enrollmentEl.value.trim() : '';
+          const otp = otpEl ? otpEl.value.trim() : '';
+          if (!enrollment || !otp) { showMsg('Provide enrollment and OTP', 'orange'); return; }
+          try {
+            const res = await fetch(API_BASE + '/api/verify-otp', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ enrollment, otp })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'OTP verification failed');
+            showMsg(data.message || 'Mobile verified', 'green');
+          } catch (err) {
+            showMsg(err.message || 'Error verifying OTP', 'red');
+          }
+        });
+      }
+
+      // Login
+      const doLoginBtn = document.getElementById('doLogin');
+      if (doLoginBtn) {
+        doLoginBtn.addEventListener('click', async () => {
+          const enrollmentEl = document.getElementById('loginEnrollment');
+          const passwordEl = document.getElementById('loginPassword');
+          const enrollment = enrollmentEl ? enrollmentEl.value.trim() : '';
+          const password = passwordEl ? passwordEl.value : '';
+          if (!enrollment || !password) { showMsg('Enter credentials', 'orange'); return; }
+          try {
+            const res = await fetch(API_BASE + '/api/login', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ enrollment, password })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Login failed');
+            // store token
+            localStorage.setItem('token', data.token);
+            showMsg('Login successful. Token saved. You can now access protected /api/me', 'green');
+          } catch (err) {
+            showMsg(err.message || 'Login error', 'red');
+          }
+        });
+      }
+
+      function showMsg(text, color) {
+        if (!msg) return;
+        msg.textContent = text;
+        msg.style.color = color || 'black';
+      }
+    });
+  </script>
+
+</body>
+
+</html>
