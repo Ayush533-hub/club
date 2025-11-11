@@ -218,7 +218,7 @@ app.get('/api/me', async (req, res) => {
 
 // Serve testing.html at root (so visiting / shows the page with the modal)
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'testing.html'));
+  res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 // Serve static files (frontend)
