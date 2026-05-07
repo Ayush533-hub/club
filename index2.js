@@ -493,6 +493,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             })();
 
+            // Profile button: scroll to dashboard when clicked
+                (function wireProfileButton() {
+                    const profileBtn = document.getElementById('userProfileBtn');
+                    if (!profileBtn) return;
+                    profileBtn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const dashboardEl = document.getElementById('dashboard');
+                        if (!dashboardEl) return;
+                        // ensure dashboard is visible
+                        if (dashboardEl.style.display === 'none') dashboardEl.style.display = 'block';
+                        // make focusable then focus
+                        if (!dashboardEl.hasAttribute('tabindex')) dashboardEl.setAttribute('tabindex', '-1');
+                        dashboardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        // wait a bit for scroll then focus for accessibility
+                        setTimeout(() => { try { dashboardEl.focus(); } catch (e) {} }, 600);
+                    });
+                })();
+
                         // Manual Scroll
                         function scrollSlider(id, direction) {
                             const slider = document.getElementById(id);
@@ -504,7 +522,67 @@ document.addEventListener('DOMContentLoaded', () => {
                             });
                         }
 
-                                                                      
+               
+                        
+document.querySelectorAll(".slider-container").forEach((container) => {
+    let slider = container.querySelector(".slider");
+    let slides = container.querySelectorAll("img");
+    let dotsContainer = container.querySelector(".dots");
+
+    let index = 0;
+
+    // create dots
+    slides.forEach((_, i) => {
+        let dot = document.createElement("span");
+        dot.onclick = () => goTo(i);
+        dotsContainer.appendChild(dot);
+    });
+
+    let dots = dotsContainer.querySelectorAll("span");
+
+    function update() {
+        slider.style.transform = `translateX(-${index * 100}%)`;
+        dots.forEach(d => d.classList.remove("active"));
+        dots[index].classList.add("active");
+    }
+
+    function next() {
+        index = (index + 1) % slides.length;
+        update();
+    }
+
+    function prev() {
+        index = (index - 1 + slides.length) % slides.length;
+        update();
+    }
+
+    function goTo(i) {
+        index = i;
+        update();
+    }
+
+    update();
+
+    // autoplay
+    setInterval(next, 3000);
+
+    // swipe support
+    let startX = 0;
+    slider.addEventListener("touchstart", (e) => {
+        startX = e.touches[0].clientX;
+    });
+    slider.addEventListener("touchend", (e) => {
+        let endX = e.changedTouches[0].clientX;
+        if (startX - endX > 50) next();
+        if (endX - startX > 50) prev();
+    });
+});
+
+
+
+
+
+
  // --- Infinite Carousel Animation (no duplicates) ---
 const carousel = document.getElementById("club-carousel");
 

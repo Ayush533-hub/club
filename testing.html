@@ -324,6 +324,19 @@
         <div id="noticeList" style="min-height:40px; margin-top:6px; font-size:14px; color:var(--text-color);"></div>
         <button id="logoutBtn" class="submit-btn" style="width:auto; margin-top:10px;">Logout</button>
     </div>
+
+    <!-- Create Notice (visible when dashboard shown) -->
+    <div id="createNoticeArea" class="dashboard" style="display:none; padding:16px; max-width:700px; margin:12px auto;">
+        <h3>Create Notice</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="newNoticeClub" style="padding:8px; min-width:180px;"></select>
+            <input id="newNoticeTitle" placeholder="Title" style="flex:1; padding:8px;" />
+        </div>
+        <textarea id="newNoticeMessage" placeholder="Message" style="width:100%; margin-top:8px; padding:8px; min-height:80px;"></textarea>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+            <button id="createNoticeBtn" class="submit-btn">Publish Notice</button>
+        </div>
+    </div>
   
     <!-- Floating top-right Login Panel for existing users -->
     <div id="topLoginPanel" style="position:fixed; top:14px; right:14px; width:320px; background:var(--bg-color); border:2px solid var(--bg-border); border-radius:12px; padding:12px; box-shadow:0 6px 20px rgba(0,0,0,0.2); display:none; z-index:200;">
@@ -338,6 +351,8 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // Track current user (populated after login or /api/me)
+            let currentUser = null;
             // Theme toggle
             const toggleButton = document.getElementById('theme-toggle');
             const body = document.body;
@@ -606,12 +621,21 @@
                 
                 if (!dashboard) return;
                 
-                // fill user info: if not provided, fetch /api/me
+                // fill user info: if provided, use directly; otherwise fetch /api/me
                 if (user) {
+                    currentUser = user;
                     fillDashboard(user);
                     dashboard.style.display = 'block';
                     // show clubs and notices if provided
                     renderClubsAndNotices(user);
+                    // show create notice area only for admins
+                    const createArea = document.getElementById('createNoticeArea');
+                    if (createArea) createArea.style.display = (user.role === 'admin') ? 'block' : 'none';
+                    const createBtn = document.getElementById('createNoticeBtn');
+                    if (createBtn) {
+                        createBtn.removeEventListener && createBtn.removeEventListener('click', createNotice);
+                        createBtn.addEventListener('click', createNotice);
+                    }
                     return;
                 }
                 const token = localStorage.getItem('token');
@@ -619,17 +643,27 @@
                     // If no token, show login button and hide dashboard
                     if (navLoginBtn) navLoginBtn.style.display = 'inline-block';
                     if (dashboard) dashboard.style.display = 'none';
+                    const createArea = document.getElementById('createNoticeArea'); if (createArea) createArea.style.display = 'none';
                     return;
                 }
                 fetch(API_BASE + '/api/me', { headers: { Authorization: 'Bearer ' + token } })
                     .then(r => r.json())
                     .then(data => {
                         if (data && data.ok && data.user) {
-                            fillDashboard(data.user);
-                            dashboard.style.display = 'block';
-                            renderClubsAndNotices(data.user, data.notices || []);
-                            // update top-right user menu
-                            updateUserMenu(data.user);
+                                currentUser = data.user;
+                                fillDashboard(data.user);
+                                dashboard.style.display = 'block';
+                                renderClubsAndNotices(data.user, data.notices || []);
+                                // update top-right user menu
+                                updateUserMenu(data.user);
+                                // show create notice area only for admins
+                                const createArea = document.getElementById('createNoticeArea');
+                                if (createArea) createArea.style.display = (data.user.role === 'admin') ? 'block' : 'none';
+                                const createBtn = document.getElementById('createNoticeBtn');
+                                if (createBtn) {
+                                    createBtn.removeEventListener && createBtn.removeEventListener('click', createNotice);
+                                    createBtn.addEventListener('click', createNotice);
+                                }
                         } else {
                             showMsg('Unable to load dashboard', 'red');
                         }
@@ -657,18 +691,161 @@
                     });
                 }
 
+                // Render notices passed in (usually from /api/me) and also fetch global notices
                 const noticeList = document.getElementById('noticeList');
                 if (noticeList) {
                     noticeList.innerHTML = '';
-                    (notices || []).forEach(n => {
-                        const item = document.createElement('div');
-                        item.style.borderTop = '1px solid #ccc';
-                        item.style.padding = '8px 0';
-                        item.innerHTML = `<strong>${n.title}</strong><div>${n.message || ''}</div><small>${new Date(n.createdAt).toLocaleString()}</small>`;
-                        noticeList.appendChild(item);
-                    });
-                    if ((notices || []).length === 0) noticeList.textContent = 'No recent notices';
                 }
+
+                // renderNoticesArray is defined at module scope (see below)
+
+                // If notices passed in use them; otherwise fetch based on user's clubs
+                if (notices && notices.length) {
+                    renderNoticesArray(notices);
+                }
+
+                // Always fetch server notices relevant to the user clubs (or all notices if none)
+                const clubIds = (user && user.clubs) ? (user.clubs.map(c => c.clubId)) : [];
+                if (clubIds.length) {
+                    fetchNotices({ clubId: clubIds[0] }).then(data => renderNoticesArray(data || []));
+                } else {
+                    fetchNotices().then(data => renderNoticesArray(data || []));
+                }
+
+                // Populate create-notice club select
+                const newClubSelect = document.getElementById('newNoticeClub');
+                if (newClubSelect) {
+                    newClubSelect.innerHTML = '';
+                    // Add an option for All clubs
+                    const optAll = document.createElement('option'); optAll.value = ''; optAll.textContent = 'All Clubs'; newClubSelect.appendChild(optAll);
+                    (user && user.clubs ? user.clubs : []).forEach(c => {
+                        const opt = document.createElement('option'); opt.value = c.clubId; opt.textContent = c.clubName || c.clubId; newClubSelect.appendChild(opt);
+                    });
+                }
+            }
+
+            // Fetch notices from server. If opts.clubId provided, fetch that club's notices
+            async function fetchNotices(opts = {}) {
+                try {
+                    let url = API_BASE + '/api/notices';
+                    if (opts && opts.clubId) url += '?clubId=' + encodeURIComponent(opts.clubId);
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Failed to fetch notices');
+                    return data.notices || [];
+                } catch (err) {
+                    console.error('Error fetching notices:', err);
+                    return [];
+                }
+            }
+
+            // Helper to render notices array into noticeList (module scope so multiple callers can use it)
+            function renderNoticesArray(arr) {
+                const nl = document.getElementById('noticeList');
+                if (!nl) return;
+                nl.innerHTML = '';
+                if (!arr || arr.length === 0) {
+                    nl.textContent = 'No recent notices';
+                    return;
+                }
+                arr.forEach(n => {
+                    const item = document.createElement('div');
+                    item.style.borderTop = '1px solid #ccc';
+                    item.style.padding = '8px 0';
+                    // main content
+                    item.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+                            <div style="flex:1">
+                                <strong>${escapeHtml(n.title)}</strong>
+                                <div style="margin-top:6px">${escapeHtml(n.message || '')}</div>
+                                <small style="display:block; margin-top:6px; color:gray">${new Date(n.createdAt).toLocaleString()}</small>
+                            </div>
+                            <div style="margin-left:12px; display:flex; flex-direction:column; gap:6px;">
+                                ${ (currentUser && currentUser.role === 'admin') ? `<button class="notice-edit" data-id="${n._id}" style="padding:6px 8px;">Edit</button>` : '' }
+                                ${ (currentUser && currentUser.role === 'admin') ? `<button class="notice-delete" data-id="${n._id}" style="padding:6px 8px; background:#e74c3c; color:#fff; border:none; border-radius:6px;">Delete</button>` : '' }
+                            </div>
+                        </div>`;
+                    nl.appendChild(item);
+
+                    // attach handlers
+                    const editBtn = item.querySelector('.notice-edit');
+                    const delBtn = item.querySelector('.notice-delete');
+                    if (editBtn) editBtn.addEventListener('click', () => editNotice(n._id, n));
+                    if (delBtn) delBtn.addEventListener('click', () => deleteNotice(n._id));
+                });
+            }
+
+            // Create a new notice via POST /api/notices
+            async function createNotice() {
+                const clubId = document.getElementById('newNoticeClub').value;
+                const title = document.getElementById('newNoticeTitle').value.trim();
+                const message = document.getElementById('newNoticeMessage').value.trim();
+                if (!title) { showMsg('Notice must have a title', 'orange'); return; }
+                try {
+                    const token = localStorage.getItem('token');
+                    const res = await fetch(API_BASE + '/api/notices', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                        body: JSON.stringify({ clubId: clubId || '', title, message })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Unable to create notice');
+                    showMsg('Notice published', 'green');
+                    // clear inputs
+                    document.getElementById('newNoticeTitle').value = '';
+                    document.getElementById('newNoticeMessage').value = '';
+                    // refresh notices
+                    if (clubId) {
+                        const arr = await fetchNotices({ clubId }); renderNoticesArray(arr);
+                    } else {
+                        const arr = await fetchNotices(); renderNoticesArray(arr);
+                    }
+                } catch (err) {
+                    showMsg(err.message || 'Error creating notice', 'red');
+                }
+            }
+
+            // Edit a notice (quick inline prompts for title/message)
+            async function editNotice(id, existing) {
+                try {
+                    const newTitle = prompt('Edit title', existing && existing.title ? existing.title : '');
+                    if (newTitle === null) return; // cancelled
+                    const newMessage = prompt('Edit message', existing && existing.message ? existing.message : '');
+                    if (newMessage === null) return;
+                    const token = localStorage.getItem('token');
+                    const res = await fetch(API_BASE + '/api/notices/' + encodeURIComponent(id), {
+                        method: 'PUT', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                        body: JSON.stringify({ title: newTitle.trim(), message: newMessage.trim() })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Unable to update notice');
+                    showMsg('Notice updated', 'green');
+                    const arr = await fetchNotices(); renderNoticesArray(arr);
+                } catch (err) {
+                    showMsg(err.message || 'Error updating notice', 'red');
+                }
+            }
+
+            // Delete a notice
+            async function deleteNotice(id) {
+                try {
+                    if (!confirm('Delete this notice?')) return;
+                    const token = localStorage.getItem('token');
+                    const res = await fetch(API_BASE + '/api/notices/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + token } });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Unable to delete notice');
+                    showMsg('Notice deleted', 'green');
+                    const arr = await fetchNotices(); renderNoticesArray(arr);
+                } catch (err) {
+                    showMsg(err.message || 'Error deleting notice', 'red');
+                }
+            }
+
+            // Small helper to escape HTML when injecting user-provided text
+            function escapeHtml(str) {
+                if (!str) return '';
+                return String(str).replace(/[&<>"']/g, function (s) {
+                    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[s];
+                });
             }
 
             // logout
@@ -831,6 +1008,24 @@
                     });
                 }
             })();
+
+                // Profile button: scroll to dashboard when clicked
+                (function wireProfileButton() {
+                    const profileBtn = document.getElementById('userProfileBtn');
+                    if (!profileBtn) return;
+                    profileBtn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const dashboardEl = document.getElementById('dashboard');
+                        if (!dashboardEl) return;
+                        // ensure dashboard is visible
+                        if (dashboardEl.style.display === 'none') dashboardEl.style.display = 'block';
+                        // make focusable then focus
+                        if (!dashboardEl.hasAttribute('tabindex')) dashboardEl.setAttribute('tabindex', '-1');
+                        dashboardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        // wait a bit for scroll then focus for accessibility
+                        setTimeout(() => { try { dashboardEl.focus(); } catch (e) {} }, 600);
+                    });
+                })();
 
                         // Manual Scroll
                         function scrollSlider(id, direction) {

@@ -5,6 +5,7 @@ const dotenv = require('dotenv');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const cors = require('cors');
+const https = require("https");
 
 dotenv.config();
 
@@ -32,6 +33,7 @@ const userSchema = new mongoose.Schema({
   mobile: { type: String, required: true, unique: true },
   passwordHash: { type: String, required: true },
   mobileVerified: { type: Boolean, default: false },
+  role: { type: String, enum: ['user', 'admin'], default: 'user' },
   otp: { code: String, expiresAt: Date },
   clubs: [{ clubId: String, clubName: String, joinedAt: Date }]
 }, { timestamps: true });
@@ -83,6 +85,31 @@ app.post('/api/register', async (req, res) => {
   }
 });
 
+// simple auth middleware to attach user to request (expects Authorization: Bearer <token>)
+async function authMiddleware(req, res, next) {
+  try {
+    const auth = req.headers.authorization;
+    if (!auth) return res.status(401).json({ error: 'Missing authorization header' });
+    const parts = auth.split(' ');
+    if (parts.length !== 2 || parts[0] !== 'Bearer') return res.status(401).json({ error: 'Invalid authorization format' });
+    const token = parts[1];
+    const payload = jwt.verify(token, JWT_SECRET);
+    const user = await User.findById(payload.userId).select('-passwordHash -otp');
+    if (!user) return res.status(401).json({ error: 'User not found' });
+    req.user = user;
+    next();
+  } catch (err) {
+    console.error('authMiddleware error', err);
+    return res.status(401).json({ error: 'Invalid or expired token' });
+  }
+}
+
+function requireAdmin(req, res, next) {
+  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+  if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admin required' });
+  return next();
+}
+
 // join a club (requires auth)
 app.post('/api/join-club', async (req, res) => {
   try {
@@ -109,13 +136,42 @@ app.post('/api/join-club', async (req, res) => {
 });
 
 // create a notice (for admin/testing) - in real app add auth
-app.post('/api/notices', async (req, res) => {
+// create a notice (admin only)
+app.post('/api/notices', authMiddleware, requireAdmin, async (req, res) => {
   try {
     const { clubId, clubName, title, message } = req.body;
     if (!clubId || !title) return res.status(400).json({ error: 'Missing fields' });
     const notice = new Notice({ clubId, clubName, title, message });
     await notice.save();
     return res.json({ ok: true, notice });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// update a notice (for demo purposes this endpoint is public; protect with auth in production)
+app.put('/api/notices/:id', authMiddleware, requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { title, message, clubId, clubName } = req.body;
+    if (!title) return res.status(400).json({ error: 'Missing title' });
+    const notice = await Notice.findByIdAndUpdate(id, { title, message, clubId, clubName }, { new: true });
+    if (!notice) return res.status(404).json({ error: 'Notice not found' });
+    return res.json({ ok: true, notice });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// delete a notice (for demo purposes this endpoint is public; protect with auth in production)
+app.delete('/api/notices/:id', authMiddleware, requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const notice = await Notice.findByIdAndDelete(id);
+    if (!notice) return res.status(404).json({ error: 'Notice not found' });
+    return res.json({ ok: true, message: 'Deleted' });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: 'Server error' });
@@ -154,7 +210,7 @@ app.post('/api/verify-otp', async (req, res) => {
     // create JWT so user is effectively logged in after verification
     const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '7d' });
 
-    // send back sanitized user info
+    // send back sanitized user info (include role so client can show admin UI)
     const safeUser = {
       enrollment: user.enrollment,
       name: user.name,
@@ -162,6 +218,7 @@ app.post('/api/verify-otp', async (req, res) => {
       email: user.email,
       mobile: user.mobile,
       mobileVerified: user.mobileVerified,
+      role: user.role || 'user'
     };
 
     return res.json({ ok: true, message: 'Mobile verified', token, user: safeUser });
@@ -220,8 +277,14 @@ app.get('/api/me', async (req, res) => {
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
+app.get('/testing', (req, res) => {
+  res.sendFile(path.join(__dirname, 'testing2.html'));
+});
+
+
 
 // Serve static files (frontend)
 app.use(express.static(path.join(__dirname)));
 
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+//nahi karegi woh kutte jaise terate ache se respect kregi for 
