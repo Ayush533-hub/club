@@ -16,13 +16,13 @@
         :root {
             /* Light Mode */
             --bg-primary: #ffffff;
-            --bg-secondary: #f8f9fa;
-            --bg-tertiary: #e9ecef;
-            --text-primary: #212529;
-            --text-secondary: #6c757d;
-            --border-color: #dee2e6;
-            --primary-color: #007bff;
-            --primary-hover: #0056b3;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #ffffff;
+            --text-primary: #000000;
+            --text-secondary: #000000;
+            --border-color:   #000000;
+            --primary-color: linear-gradient(320deg, #f27121, #e94057, #8a2387);
+            --primary-hover: linear-gradient(320deg, #f27121, #e94057, #8a2387);
             --success-color: #28a745;
             --warning-color: #ffc107;
             --danger-color: #dc3545;
@@ -37,14 +37,14 @@
 
         [data-theme="dark"] {
             /* Dark Mode - Discord Style */
-            --bg-primary: #36393f;
-            --bg-secondary: #2f3136;
-            --bg-tertiary: #202225;
+            --bg-primary: #000000;
+            --bg-secondary: #000000;
+            --bg-tertiary: #000000;
             --text-primary: #ffffff;
-            --text-secondary: #b9bbbe;
-            --border-color: #40444b;
-            --primary-color: #4dabf7;
-            --primary-hover: #339af0;
+            --text-secondary: #ffffff;
+            --border-color: #ffffff;
+            --primary-color: linear-gradient(320deg, #ddf221, #87e940, #23888a);
+            --primary-hover: linear-gradient(320deg, #ddf221, #87e940, #23888a);
             --success-color: #51cf66;
             --warning-color: #ffd43b;
             --danger-color: #ff6b6b;
@@ -681,12 +681,12 @@
                     <!-- Messages will be loaded here -->
                     <div class="Display-Message">
                         <div class="whatsapp-message">
-                            <div class="whatsapp-sender-name">john Doe</div>
+                            <div class="whatsapp-sender-name" style="display: none;">john Doe</div>
                             <div class="whatsapp-bubble" style="display: none;">
                                 Lorem ipsum, dolor sit amet consectetur adipisicing elit. Eos qui officiis voluptas quas
                                 totam similique voluptate natus sunt.
                             </div>
-                            <div class="whatsapp-message-footer">
+                            <div class="whatsapp-message-footer" style="display: none;">
                                 <span class="whatsapp-timestamp" style="display: none;">10:45 AM</span>
                                 <i class="fas fa-check-double whatsapp-status-icon"></i>
                             </div>
@@ -699,7 +699,7 @@
                                 Lorem ipsum, dolor sit amet consectetur adipisicing elit. Eos qui officiis voluptas quas
                                 totam similique voluptate natus sunt.
                             </div>
-                            <div class="whatsapp-message-footer">
+                            <div class="whatsapp-message-footer"  style="display: none;">
                                 <span class="whatsapp-timestamp" style="display: none;">10:46 AM</span>
                                 <i class="fas fa-check-double whatsapp-status-icon"></i>
                             </div>

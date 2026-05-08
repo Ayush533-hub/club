@@ -4,6 +4,7 @@ import { Server } from "socket.io";
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import cors from 'cors';
+import { spawn } from 'child_process';
 
 
 const app = express();
@@ -63,7 +64,7 @@ io.on('connection', (socket) => {
     console.log(`Message from ${message.username}: ${message.text}`);
     // Broadcast to all users in the room including sender
     io.to(ROOM).emit('chat', message);
-  });
+  }); 
 
   // Listen for notice posts to chatroom
   socket.on('postNotice', (notice) => {
@@ -101,4 +102,48 @@ io.on('connection', (socket) => {
 
 server.listen(4600, () => {
   console.log("server running at http://localhost:4600");
+  
+  // ============================================
+  // SPAWN CHILD PROCESSES
+  // ============================================
+  console.log("\n🚀 Starting child processes...\n");
+  
+  // Spawn Routing.js
+  const routingProcess = spawn('node', [join(__dirname, 'Routing.js')], {
+    stdio: 'inherit',
+    cwd: __dirname
+  });
+  
+  routingProcess.on('error', (error) => {
+    console.error('❌ Failed to start Routing.js:', error);
+  });
+  
+  routingProcess.on('exit', (code) => {
+    console.log(`⚠️ Routing.js exited with code ${code}`);
+  });
+  
+  // Spawn index.js from root
+  const indexProcess = spawn('node', [join(__dirname, '../../index.js')], {
+    stdio: 'inherit',
+    cwd: join(__dirname, '../..')
+  });
+  
+  indexProcess.on('error', (error) => {
+    console.error('❌ Failed to start index.js:', error);
+  });
+  
+  indexProcess.on('exit', (code) => {
+    console.log(`⚠️ index.js exited with code ${code}`);
+  });
+  
+  // Handle server termination - cleanup child processes
+  process.on('SIGINT', () => {
+    console.log('\n🛑 Shutting down server and child processes...');
+    routingProcess.kill();
+    indexProcess.kill();
+    server.close(() => {
+      console.log('✅ Server closed');
+      process.exit(0);
+    });
+  });
 });
